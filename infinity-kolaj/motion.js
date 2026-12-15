@@ -26,7 +26,7 @@ function tear(y,slope){
 function render(seconds){
  const index=Math.max(0,passages.findLastIndex(p=>seconds>=p.times[0]))
  let P=passages[index],a=P.times,j=Math.min(5,a.findLastIndex(t=>seconds>=t))
- const f=marks[j]+(marks[j+1]-marks[j])*clamp((seconds-a[j])/(a[j+1]-a[j]))
+ const f=marks[j]+(marks[j+1]-marks[j])*animationTime(index*6+j,clamp((seconds-a[j])/(a[j+1]-a[j])))
  const u=(a,b)=>clamp((f-a)/(b-a)),out=(a,b)=>1-(1-u(a,b))**3
  const keys=(...v)=>{let n=v[1];for(let i=2;i<v.length;i+=2)n+=(v[i+1]-v[i-1])*u(v[i-2],v[i]);return n}
  const pop=(a,b)=>{let t=u(a,b)-1;return 1+2.5*t*t*t+1.5*t*t}
@@ -56,7 +56,7 @@ function render(seconds){
  }
  function message(){
   let [art,title,q]=P.push
-  return under((index+1)+'.',551,386)+headline(title,723,524,115,389,409)+under(q,812,397)+
+  return under(P.number??((index+1)+'.'),551,386)+headline(title,723,524,115,389,409)+under(q,812,397)+
    path('M84 766L188 691L124 749Q380 621 632 598','none',ink,8,`pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-u(399,426)}"`)
  }
  function swipe(){
@@ -85,34 +85,35 @@ function render(seconds){
    }).join('')+photo(P.pointer||'hand',405,1480-710*out(825,855),175,314,-12)
  }
  let content
- if(j===0)content=sheet()+hook()
+ if(j===0)content=sheet()+layerGroup(index,0,hook())
  if(j===1){
   let dx=keys(140,0,144,22,150,105,156,280,166,653,180,720)
-  content=sheet(-0,-dx*.2)+'<filter id="speed" x="-100%" width="300%"><feGaussianBlur stdDeviation="'+keys(144,0,156,9,166,3,180,0)+' 0"/></filter><g filter="url(#speed)">'+(f<166?group('outgoing',-dx,0,1,hook()):'')+group('incoming',720-dx,0,1,dial())+'</g>'
+  content=sheet(-0,-dx*.2)+'<filter id="speed" x="-100%" width="300%"><feGaussianBlur stdDeviation="'+keys(144,0,156,9,166,3,180,0)+' 0"/></filter><g filter="url(#speed)">'+(f<166?group('outgoing',-dx,0,1,layerGroup(index,0,hook())):'')+group('incoming',720-dx,0,1,layerGroup(index,1,dial()))+'</g>'
  }
  if(j===2){
   const r=keys(322,0,330,100,336,338,342,525,361,830),hole=keys(327,0,330,18,336,135,342,285,348,525,361,820)
-  content=(f<362?sheet()+dial()+circle(360,630,r)+clip('opening',circle(360,630,hole),sheet()):sheet())+message()+(f<408?swipe():'')
+  content=(f<362?sheet()+layerGroup(index,1,dial())+circle(360,630,r)+clip('opening',circle(360,630,hole),sheet()):sheet())+layerGroup(index,2,message())+(f<408?layerGroup(index,2,swipe()).replace('<g ','<g data-partial '):'')
  }
  if(j===3){
   const edge=tear(keys(506,730,510,805,521,1030,530,1370,540,1850),-.71)
   const foldX=keys(506,-340,510,-112,521,300,530,760,540,1020)
   const mask='M-400 -200H'+(foldX-120)+'l980 1600H-400Z'
   const wave=edge+'V-300H-100Z'
-  content=f>=540?sheet()+fold():sheet()+message()+clip('curl',mask,clip('paper',wave,sheet()+fold())+path(edge,'none','#fff9',14))+path('M'+(foldX)+' 0l-140 0 500 590Z','url(#ray)')
+  content=f>=540?sheet()+layerGroup(index,3,fold()):sheet()+layerGroup(index,2,message())+clip('curl',mask,clip('paper',wave,sheet()+layerGroup(index,3,fold()))+path(edge,'none','#fff9',14))+path('M'+(foldX)+' 0l-140 0 500 590Z','url(#ray)')
  }
  if(j===4){
   const b=keys(690,0,696,92,702,348,712,1100),edge=tear(884+b,-.68)
   const stripe=edge+'L840 '+(313-b)+'L-100 '+(952-b)+'Z'
-  content=f>=712?sheet()+recap():sheet()+fold()+clip('rip',stripe,sheet()+recap())+path(stripe,'none','#fff9',16)
+  content=f>=712?sheet()+layerGroup(index,4,recap()):sheet()+layerGroup(index,3,fold())+clip('rip',stripe,sheet()+layerGroup(index,4,recap()))+path(stripe,'none','#fff9',16)
  }
  if(j===5){
   const edge=tear(keys(785,-261,798,228,810,884,824,1320),.36)
-  content=f>=824?sheet(true)+closing():sheet()+recap()+clip('dark',edge+'V-400H-100Z',sheet(true)+closing())+path(edge,'none','#eee9dd',18)
+  content=f>=824?sheet(true)+layerGroup(index,5,closing()):sheet()+layerGroup(index,4,recap())+clip('dark',edge+'V-400H-100Z',sheet(true)+layerGroup(index,5,closing()))+path(edge,'none','#eee9dd',18)
  }
  if(index>0&&j===0&&f<15){
   P=passages[index-1];const edge=tear(1350-1800*out(0,15),.34)
-  content+=clip('return',edge+'V-800H-100Z',sheet(true)+circle(358,630,305,'#684333')+circle(358,630,225)+P.closing.map((s,i)=>'<text x="358" text-anchor="middle" y="'+(585+i*78)+'" font-family="Arial" font-size="71" font-weight="bold" fill="white" textLength="'+Math.min(i?396:331,s.length*39)+'" lengthAdjust="spacingAndGlyphs">'+safe(s)+'</text>').join('')+photo(P.pointer||'hand',405,770,175,314,-12))+path(edge,'none','#eee9dd',18)
+  content+=clip('return',edge+'V-800H-100Z',sheet(true)+layerGroup(index-1,5,circle(358,630,305,'#684333')+circle(358,630,225)+P.closing.map((s,i)=>'<text x="358" text-anchor="middle" y="'+(585+i*78)+'" font-family="Arial" font-size="71" font-weight="bold" fill="white" textLength="'+Math.min(i?396:331,s.length*39)+'" lengthAdjust="spacingAndGlyphs">'+safe(s)+'</text>').join('')+photo(P.pointer||'hand',405,770,175,314,-12)))+path(edge,'none','#eee9dd',18)
  }
  stage.innerHTML=defs+content
+ paintLayers(seconds)
 }

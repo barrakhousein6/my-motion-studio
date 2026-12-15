@@ -14,7 +14,7 @@ window.__timelines={main:timeline}
 const images=['face','drop','hand','belly','scope','dial','smile','brain','jar','bottle'].map(name=>{
  const im=new Image();im.src=window.pictures?.[name]||'assets/'+name+'.png';return im
 })
-window.ready=Promise.all([document.fonts.load('140px Poster'),...images.map(i=>i.decode())]).then(()=>render(clock.time))
+window.ready=Promise.all([loadFonts(),document.fonts.load('140px Poster'),...images.map(i=>i.decode())]).then(()=>render(clock.time))
 if(!window.isEditor && (location.hash==='#play'||location.protocol==='file:'&&top===window)){
  document.body.className='preview'
  document.body.insertAdjacentHTML('beforeend','<footer><input aria-label="Time" type="range" min="0" max="61.074" step="0.001"><div class="row"><button>Play</button><output></output><select aria-label="Chapter"><option value="0">01 · Muka</option><option value="14.934">02 · Fokus</option><option value="30.29">03 · Gabungan</option><option value="46.09">04 · Harga</option></select><a href="source.zip" download>ZIP ↓</a></div></footer>')

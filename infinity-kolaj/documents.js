@@ -47,10 +47,22 @@ Artwork names refer to PNG files in assets. Slashes separate text fields in read
   const copy=[p.hook.slice(1),p.dial,[String(i+1)+'.',...p.push.slice(1)],p.fold.slice(1),p.recap[1],p.closing]
   types.forEach((type,j)=>{
    const start=p.times[j],end=p.times[j+1],span=end-start
-   const times=beats[j].map(f=>(start+span*(f-marks[j])/(marks[j+1]-marks[j])).toFixed(3))
+   const times=beats[j].map(f=>{
+    const target=(f-marks[j])/(marks[j+1]-marks[j])
+    let lo=0,hi=1
+    for(let step=0;step<30;step++){
+     const v=(lo+hi)/2
+     const curve=p.layers?.[j]?.curve
+     const progress=curve==='Smooth'?v*v*(3-2*v):curve==='Fast start'?1-(1-v)**2:curve==='Slow start'?v*v:v
+     if(progress<target)lo=v;else hi=v
+    }
+    return (start+span*(lo+hi)/2).toFixed(3)
+   })
    const id='|'+(i*6+j+1)+'|'+(i+1)+'|'+type+'|'
    motion+=id+[start,end,span].map(v=>v.toFixed(3)).join('|')+'|'+times.join(' · ')+'|\n'
-   design+=id+art[j]+'|'+copy[j].map(clean).join(' / ')+'|\n'
+   const cfg=p.layers?.[j]||{}
+   const assetName=id=>clean(globalThis.projectMedia?.[id]?.name||id)
+   design+=id+assetName(cfg.art?.src||art[j])+'|'+copy[j].map(clean).join(' / ')+'|\n'
   })
  })
  motion+=`
@@ -85,5 +97,18 @@ Coordinates use source pixels from the top left. Dimensions describe image conta
 
 The Malay captions condense the supplied narration. Verify health, certification and sales claims before publication. The Markdown files describe the edit. Keep the project ZIP for the executable animation, fonts, images and audio.
 `
+ let visual=[],timing=[]
+ rows.forEach((p,i)=>Object.entries(p.layers||{}).forEach(([j,items])=>{
+  const scene=i*6+Number(j)+1
+  for(const [key,item] of Object.entries(items)){
+   if(key==='curve'){timing.push('- Scene '+scene+' · '+item);continue}
+   const prefix='- Scene '+scene+' · '+key+' · '
+   const values=Object.entries(item).filter(([k])=>!['in','out'].includes(k)).map(([k,v])=>k+' = '+clean(String(globalThis.projectMedia?.[v]?.name||v)))
+   if(values.length)visual.push(prefix+values.join(', '))
+   if(item.in||item.out)timing.push(prefix+(item.in||0)+' s to '+(item.out?item.out+' s':'scene end'))
+  }
+ }))
+ if(visual.length)design+='\n## Layer overrides\n\nThese changes apply over the base layout. Offsets use canvas units and size uses percent. Text fields start at t0.\n\n'+visual.join('\n')+'\n'
+ if(timing.length)motion+='\n## Motion curves and visibility windows\n\nVisibility times are relative to each scene. The cue table includes curve adjustments.\n\n'+timing.join('\n')+'\n'
  return {'MOTION.md':motion,'DESIGN.md':design}
 }

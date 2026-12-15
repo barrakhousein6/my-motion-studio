@@ -23,3 +23,13 @@ Health, sales and certification statements originate in the supplied script and 
 ## Visual editor
 
 Open editor.html to edit the storyboard. Click a scene to see its settled pose. Adjust its text, artwork or end time. Moving a boundary changes where the next scene starts. The final end stays locked to the narration. Colors apply across the project. Browser drafts stay on the current device. Download ZIP to save your edited project with updated copy.js and style.css. Extract it and open editor.html to continue editing or index.html for playback. Voice recordings do not change when you edit captions. The editor uses fflate under the included license.
+
+## Layer controls
+
+Choose a chapter or click one of the 24 segments above the scrubber. Select a visible element on the artwork, or use Selected layer for hidden elements. Drag on the canvas to position a layer. Use + Text or + Photo to add an overlay. A photo layer initially uses the bottle. Choose a built-in cutout or upload a PNG, JPEG, WebP or AVIF. Images fit their containers and are converted to WebP at up to 1800 px on the long side.
+
+Text layers support custom WOFF, WOFF2, TTF and OTF files under 10 MB. Use fonts you can redistribute. Apply font to all copies the family, style and weight. Text retains the composition's fitted width. Some typefaces lack particular styles.
+
+Timing controls move shared scene boundaries, set easing and play an isolated scene. In and Out limit a layer to a window inside its native animation. Time is measured from the scene start. Zero preserves the native boundary. The voice track and total running time remain fixed.
+
+Browser storage keeps edits and uploaded media on this device. Download ZIP includes the referenced media in media.js, the updated copy, palette, timing and both Markdown files. Reopen the extracted editor.html to keep editing. The original repository and your private downloads are separate.
