@@ -19,3 +19,7 @@ The separate comparison sheet pairs the source on the left with the composition 
 The orange ring, falling cutout, pan, letter stagger, push, clipped beam, checks and closing reveal follow the study. The artwork, letter widths, paper tears and shadows differ. A rolling word accent replaces the temperature digits. The sound is the supplied narration alone.
 
 Health, sales and certification statements originate in the supplied script and narration. Verify substantiation, including KKM and Halal status, before publication.
+
+## Visual editor
+
+Open editor.html to edit the storyboard. Click a scene to see its settled pose. Adjust its text, artwork or end time. Moving a boundary changes where the next scene starts. The final end stays locked to the narration. Colors apply across the project. Browser drafts stay on the current device. Download ZIP to save your edited project with updated copy.js and style.css. Extract it and open editor.html to continue editing or index.html for playback. Voice recordings do not change when you edit captions. The editor uses fflate under the included license.

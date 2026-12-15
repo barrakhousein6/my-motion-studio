@@ -1,3 +1,4 @@
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 // Reference-frame coordinates. Each passage remaps these landmarks to speech.
 const marks=[0,140,323,507,691,786,896]
 const orange='var(--orange)',ink='var(--ink)',white='#fff'
@@ -6,8 +7,8 @@ const clamp=v=>Math.min(1,Math.max(0,v))
 const group=(id,x,y,size,content,angle=0,extra='')=>`<g data-layer="${id}" transform="translate(${x} ${y}) rotate(${angle}) scale(${size})" ${extra}>${content}</g>`
 const circle=(x,y,r,color=orange)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`
 const path=(d,fill=ink,stroke='none',weight=0,attr='')=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${weight}" ${attr}/>`
-const label=(s,y,width,h,color=ink,italic=false,x=0)=>`<text x="${x}" y="${y}" font-family="${italic?'Georgia,serif':'Poster'}" font-style="${italic?'italic':'normal'}" font-size="${h*(italic?1.15:1.15)}" text-anchor="middle" textLength="${width}" lengthAdjust="spacingAndGlyphs" fill="${color}">${s}</text>`
-const photo=(name,x,y,w,h,angle=0)=>group(name,x,y,1,`<image x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" href="assets/${name}.png"/>`,angle,'filter="url(#lift)"')
+const label=(s,y,width,h,color=ink,italic=false,x=0)=>`<text x="${x}" y="${y}" font-family="${italic?'Georgia,serif':'Poster'}" font-style="${italic?'italic':'normal'}" font-size="${h*(italic?1.15:1.15)}" text-anchor="middle" textLength="${width}" lengthAdjust="spacingAndGlyphs" fill="${color}">${safe(s)}</text>`
+const photo=(name,x,y,w,h,angle=0)=>group(name,x,y,1,`<image x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" href="${window.pictures?.[name]||'assets/'+name+'.png'}"/>`,angle,'filter="url(#lift)"')
 const clip=(id,shape,inside)=>`<clipPath id="${id}">${shape.startsWith('<')?shape:path(shape)}</clipPath><g clip-path="url(#${id})">${inside}</g>`
 const defs=`<defs>
 <pattern id="grid" width="63" height="63" patternUnits="userSpaceOnUse"><path d="M63 0H0V63" stroke="#70685b" opacity=".2" stroke-width="2" fill="none"/></pattern>
@@ -49,7 +50,7 @@ function render(seconds){
   let angle=keys(180,210,240,300,300,360)
   const d=photo('dial',0,27,358,358)+group('needle',0,0,1,path('M-9 20L0 -102L9 20Z')+circle(0,0,14,ink),angle)
   return circle(360,420,185+14*u(160,320))+group('gauge',298,423,1,d)+
-   group('badge',530,519,pop(177,195),photo(['drop','smile','jar','bottle'][index],0,0,175,192),-10)+
+   group('badge',530,519,pop(177,195),photo(P.badge||['drop','smile','jar','bottle'][index],0,0,175,192),-10)+
    under(q,705,167)+headline(title,867,Math.min(515,title.length*86),127,170,198)+
    clip('roll',path('M30 889H690V1055H30Z'),group('accent',360,1016+128*(1-out(181,218)),pop(180,228),label(accent,0,Math.min(504,accent.length*63),accent.length>8?86:111,orange)))
  }
@@ -80,8 +81,8 @@ function render(seconds){
   return circle(358,630,keys(834,0,835,221,840,260,855,305),'#684333')+circle(358,630,keys(809,0,810,20,816,100,822,157,834,225))+
    P.closing.map((s,i)=>{let width=Math.min(i?396:331,s.length*39)
     let n=Math.min(s.length,Math.max(0,count));count-=s.length
-    return f<815||!n?'':`<text x="${358-width/2}" y="${585+78*i}" fill="white" font-family="Arial" font-weight="bold" font-size="71" textLength="${width*n/s.length}" lengthAdjust="spacingAndGlyphs">${s.slice(0,n)}</text>`
-   }).join('')+photo('hand',405,1480-710*out(825,855),175,314,-12)
+    return f<815||!n?'':`<text x="${358-width/2}" y="${585+78*i}" fill="white" font-family="Arial" font-weight="bold" font-size="71" textLength="${width*n/s.length}" lengthAdjust="spacingAndGlyphs">${safe(s.slice(0,n))}</text>`
+   }).join('')+photo(P.pointer||'hand',405,1480-710*out(825,855),175,314,-12)
  }
  let content
  if(j===0)content=sheet()+hook()
@@ -111,7 +112,7 @@ function render(seconds){
  }
  if(index>0&&j===0&&f<15){
   P=passages[index-1];const edge=tear(1350-1800*out(0,15),.34)
-  content+=clip('return',edge+'V-800H-100Z',sheet(true)+circle(358,630,305,'#684333')+circle(358,630,225)+P.closing.map((s,i)=>'<text x="358" text-anchor="middle" y="'+(585+i*78)+'" font-family="Arial" font-size="71" font-weight="bold" fill="white" textLength="'+Math.min(i?396:331,s.length*39)+'" lengthAdjust="spacingAndGlyphs">'+s+'</text>').join('')+photo('hand',405,770,175,314,-12))+path(edge,'none','#eee9dd',18)
+  content+=clip('return',edge+'V-800H-100Z',sheet(true)+circle(358,630,305,'#684333')+circle(358,630,225)+P.closing.map((s,i)=>'<text x="358" text-anchor="middle" y="'+(585+i*78)+'" font-family="Arial" font-size="71" font-weight="bold" fill="white" textLength="'+Math.min(i?396:331,s.length*39)+'" lengthAdjust="spacingAndGlyphs">'+safe(s)+'</text>').join('')+photo(P.pointer||'hand',405,770,175,314,-12))+path(edge,'none','#eee9dd',18)
  }
  stage.innerHTML=defs+content
 }
