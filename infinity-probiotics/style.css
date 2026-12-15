@@ -1,0 +1,7 @@
+@font-face{font-family:Ink550;src:url(550.ttf)}
+@font-face{font-family:Ink850;src:url(850.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#141414}
+main,canvas{display:block;width:1080px;height:1920px}
+.preview{display:grid;place-items:center;height:100dvh;overflow:hidden}
+.preview main,.preview canvas{width:min(100vw,56.25dvh);height:auto;cursor:pointer}
