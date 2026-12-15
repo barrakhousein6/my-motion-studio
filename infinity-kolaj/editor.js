@@ -88,12 +88,14 @@ $('undo').disabled=true
 $('undo').onclick=()=>{if(stack.length){restore(stack.pop());colors();seek(t);save();$('undo').disabled=!stack.length}}
 $('reset').onclick=()=>{before();restore(JSON.stringify([defaults,initial]));colors();seek(1.4);save()}
 onkeydown=e=>{if(e.target.closest('input,select,button'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.key==='ArrowLeft'||e.key==='ArrowRight')seek(t+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?1/60:1))}
-$('download').onclick=async()=>{
+$('docs').onclick=$('download').onclick=async(event)=>{
  voice.pause()
  try{
  const files=fflate.unzipSync(Uint8Array.from(atob(window.zipBase),c=>c.charCodeAt(0)))
  files['copy.js']=fflate.strToU8('const passages = '+JSON.stringify(passages,null,2)+'\n')
  files['style.css']=fflate.strToU8(fflate.strFromU8(files['style.css']).replace(/--(orange|ink|paper):#[0-9a-f]+/gi,(_,k)=>'--'+k+':'+palette[k]))
+ for(const [name,body] of Object.entries(projectDocs(passages,palette)))files[name]=fflate.strToU8(body)
+ if(event.currentTarget.id==='docs'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fflate.zipSync({'MOTION.md':files['MOTION.md'],'DESIGN.md':files['DESIGN.md']})],{type:'application/zip'}));a.download='Infinity-Markdown.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return}
  const bytes=fflate.zipSync(files,{level:1})
  let chunks=[];for(let i=0;i<bytes.length;i+=24576)chunks.push(btoa(String.fromCharCode(...bytes.subarray(i,i+24576))))
  files['pack.js']=fflate.strToU8('window.zipBase="'+chunks.join('')+'"')
