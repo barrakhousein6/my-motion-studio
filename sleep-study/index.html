@@ -1,0 +1,56 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Sleep · Motion study</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f3eb;color:#252421;margin:0;font:16px Arial}main{max-width:980px;margin:4vh auto;padding:20px;display:grid;grid-template-columns:1fr 1.12fr;gap:6%}svg,video{width:100%;display:block;aspect-ratio:9/16;background:#222} [hidden]{display:none}small,output{font:13px monospace;letter-spacing:1px}h1{font:italic 58px Georgia;margin:12px 0}button,label,a{cursor:pointer;color:inherit}button,label{border:none;background:none;font:inherit;padding:12px}nav button{display:flex;justify-content:space-between;width:100%;border-top:1px solid #ccc7bd}button.active,#play{background:#b54e28;color:white}input{width:100%;accent-color:#bc562f;margin:18px 0}p{line-height:1.5;min-height:72px}footer{margin-top:18px;font-size:14px}label{display:inline-block;border:1px solid}a{margin-left:12px}@media(max-width:700px){main{display:block;margin:0}svg,video{max-height:48vh;width:auto;margin:auto}h1{font-size:32px}section{margin-top:14px}nav button{padding:7px}}
+</style>
+<main><div><svg id="art" viewBox="0 0 720 1280"></svg><video hidden playsinline id="ref"></video></div><section>
+<small>01 / MOTION ANALYSIS　•　9:16</small><h1>Sleep study</h1>
+<button id="play">Play</button><button id="prev">−1</button><button id="next">+1</button> <output id="time"></output>
+<input id="bar" type=range min=0 max=895 value=60 aria-label="Sample">
+<nav id="list"></nav><p id="note"></p>
+<small id="mode">VECTOR APPROXIMATION · SILENT</small>
+<footer><label>Load local MP4<input hidden id="file" type=file accept="video/mp4"></label><button hidden id="swap">Switch view</button><a href="MOTION.md">Motion</a><a href="DESIGN.md">Design</a></footer>
+</section></main>
+<script>
+const starts=[0,140,323,507,691,786],names=['Try this','Cool room','No screens','Dim the lights','Recap','Save prompt'],notes=['Watch the clock fall and rock as the headline overshoots its resting width.','Estimated pan onset. The dial turns clockwise while the digits climb, then settle at 18°C.','An orange ring clears the page. The fingertip pushes the phone past the left edge.','A diagonal fold introduces the lamp. The beam dims, disappears and returns.','A tear exposes the pillow. Each check draws above its matching word.','Charcoal sweeps down from the upper right. The letters appear in steps as the finger rises.']
+let f=60,run=false,t0,source=false
+const o='#c15e37',k='#292725',w='#fff',p='#eee9dd',cl=x=>Math.max(0,Math.min(1,x)),u=(a,b)=>cl((f-a)/(b-a)),e=(a,b)=>1-(1-u(a,b))**3,
+g=(x,y,s,h,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${h}</g>`,
+c=(x,y,r,b=o)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${b}"/>`,
+path=(d,b=k,l='none',n=0)=>`<path d="${d}" fill="${b}" stroke="${l}" stroke-width="${n}"/>`,
+tx=(t,y,a,h,b=k,i=false,x=360)=>`<text x="${x}" y="${y}" text-anchor="middle" textLength="${a}" lengthAdjust="spacingAndGlyphs" fill="${b}" style="font:${i?'italic':'1000'} ${h*1.37}px ${i?'Georgia':'Arial'}" stroke="${b}" stroke-width="${i?0:h*.045}">${t}</text>`,
+rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join(''),
+title=(t,y,a,h,start)=>rep(t.length,i=>g(360+a*((i+.5)/t.length-.5),y,e(start+i, start+i+10),tx(t[i],0,a/t.length*.88,h,k,false,0))),
+paper='<rect width="720" height="1280" fill="url(#grid)"/>'+path('M0 480L720 90V330L0 720ZM0 990L720 600V700L0 1090Z','#0000000d'),
+hand=path('M0 282V18Q19 -18 40 18V115L130 144Q160 170 120 282Z','#888',w,10),
+rag=rep(50,i=>' l30 '+(i%2? -31:-14))
+function scene(j){
+let a=paper
+if(j===0)return a+c(360,570,[0,23,75,156,205,245,265,262][Math.min(7,Math.floor(f/6))]+(f<42?([23,75,156,205,245,265,262][Math.floor(f/6)]-[0,23,75,156,205,245,265][Math.floor(f/6)])*(f%6)/6:0))+
+g(360,-310+810*u(0,42),1,c(-120,-147,65,k)+c(120,-147,65,k)+path('M-144 210L-96 127H96L144 210',k,w,12)+c(0,0,195,w)+c(0,0,182,k)+c(0,0,155,p)+rep(12,i=>g(0,0,1,path('M-4 -144h8v20h-8Z'),30*i))+tx('2:00 AM',23,222,46,k,false,0),8*Math.sin(f/6)*(1-u(50,104)))+g(360,810,e(17,42),tx("can't sleep?",0,230,44,k,true,0))+g(360,995,1.09*u(35,60)-.09*e(60,90),tx('TRY THIS',0,490,148,k,false,0))
+if(j===1)return a+c(360,420,185+14*u(160,320))+g(298,423,1,c(0,0,162,w)+c(0,0,151,k)+c(0,0,127,'#bbb')+rep(36,i=>g(0,0,1,path('M-3 -124h6v17h-6Z'),10*i))+c(0,0,97,w)+g(0,0,1,path('M-9 -98H9V0H-9Z'),210+90*u(180,240)+60*u(240,300)))+g(531,520,e(179,193),rep(6,i=>g(0,0,1,path('M0 0V-87M-22 -72L0 -51L22 -72','none',w,13),60*i)))+g(360,710,e(167,182),tx('1.',0,46,44,k,true,0))+title('COOL ROOM',866,498,130,170)+g(360,1025,e(177,190),tx(([20,22,24,27,28,28,28,28][Math.floor((f-180)/6)]||18)+'°C',0,202,120,o,false,0))
+if(j===2)return a+g(360,553,e(386,399),tx('2.',0,48,44,k,true,0))+title('NO SCREENS',725,516,130,390)+g(360,814,e(397,410),tx('1 hour before bed',0,322,36,k,true,0))+`<path d="M-20 810L180 862 440 843 392 881 730 501" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-u(399,426)}" fill="none" stroke="${k}" stroke-width="9"/>`+g(360-660*u(378,400)**2,1600-500*u(331,348)-373*e(348,360),1,'<rect x="-137" y="-287" width="274" height="574" rx="38" stroke="white" stroke-width="12" fill="#252525"/>'+rep(12,i=>g(0,0,1,path('M-6 0L0 -115L6 0',w),30*i)),-9)+g(780-420*e(357,366)-210*u(378,393)+660*u(393,407),710,1,hand,-90)
+if(j===3)return a+c(360,441,217*e(516,537))+`<g clip-path="url(#beam)" opacity="${u(531,552)-u(552,576)+u(576,600)}">${path('M350 374L690 476L455 720Z','#fff8c9')}</g>`+g(147,255-740*(1-e(513,534)),1,path('M0 425H210L188 395H114L45 198L161 54L217 91L158 157L309 217L282 88L235 68L155 0L9 191L78 395H25Z',k,w,10))+g(360,752,e(520,537),tx('3.',0,45,44,k,true,0))+title('DIM THE LIGHTS',892,535,106,522)
+if(j===4)return a+g(364,534,e(699,720),c(0,0,233)+path('M205 -237A93 93 0 1 0 218 -96Q89 -98 205 -237',w)+path('M-244 -110Q0 -63 232 -110Q188 10 235 169Q0 120 -244 169Q-194 25 -244 -110Z','#ccc',w,13)+path('M-202 119Q-90 68 170 105Q15 108 -202 119','#999'),4*Math.sin(f/9)*(1-u(722,784)))+rep(3,i=>g([189,378,556][i],809,1,`<path d="M-47 0L-14 32L44 -36" stroke="${o}" stroke-width="17" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-u(710+14*i,722+14*i)}"/>`+g(0,170,e(701+i*8,714+i*8),tx(['COOL','OFF','DIM'][i],0,135,60,k,false,0))))+(f>=730?c(282,949,6,k)+c(470,949,6,k):'')
+return path('M0 0H720V1280H0Z','#262626')+c(358,630,(260+45*u(840,855))*e(837,841),'#51342a')+c(358,630,30*u(809,810)+70*u(810,816)+57*u(816,822)+68*u(822,834))+['SAVE THIS','FOR TONIGHT'].map((t,i)=>rep(t.length,n=>f>=[[815,816,822,825,827,828,832,836,840],[842,844,846,847,848,850,853,855,858,861,864]][i][n]?tx(t[n],585+i*77,32,53,w,false,360+(n-(t.length-1)/2)*36):'')).join('')+g(333,625+700*(1-e(826,855)),1,hand)
+}
+function draw(){
+let j=starts.findLastIndex(v=>v<=f),x=scene(j)
+if(j===1&&f<180){let z=22*u(140,144)+83*u(144,150)+175*u(150,156)+360*u(156,166)+80*e(166,180);x=g(-z,0,1,scene(0))+g(720-z,0,1,x)}
+if(j===2&&f<362){let r=100*u(322,330)+238*u(330,336)+187*u(336,342)+290*u(342,361),q=18*u(327,330)+117*u(330,336)+150*u(336,342)+240*u(342,348)+280*u(348,361);x=scene(1)+c(360,630,r)+'<clipPath id="cut">'+c(360,630,q)+'</clipPath><g clip-path="url(#cut)">'+x+'</g>'}
+if(j>=3&&f<[0,0,0,541,713,825][j]){
+let y=j===3?1820-1900*u(506,540):1800*u(785,824)+200,b=1300*u(690,712)
+let d=j===4?'M-200 '+(1220-b)+rag+'v'+2*b+'l-1500 1125Z':'M-300 '+(y+225)+rag+'V'+(j===3?2000:-2000)+'H-300Z'
+x=scene(j-1)+'<clipPath id="cut">'+path(d)+'</clipPath><g clip-path="url(#cut)">'+x+'</g>'+path(d,'none','#fff9',8)}
+art.innerHTML='<defs><pattern id="grid" width="63" height="63" patternUnits="userSpaceOnUse"><rect width="63" height="63" fill="#eee9dd" stroke="#d6d1c6"/></pattern><clipPath id="beam">'+c(360,441,217)+'</clipPath></defs>'+x
+bar.value=f;time.value='f'+f+' / '+(f/60).toFixed(3)+' s';note.textContent=notes[j];Array.from(list.children).forEach((b,i)=>b.className=i===j?'active':'')
+}
+function stop(){run=false;ref.pause();play.textContent='Play'}
+function seek(n){stop();f=Math.max(0,Math.min(895,n));if(source)ref.currentTime=f/60;draw()}
+function tick(){if(!run)return;f=Math.min(895,Math.floor(source?ref.currentTime*60:(performance.now()-t0)*.06));draw();if(f>=895||source&&ref.ended)stop();else requestAnimationFrame(tick)}
+names.forEach((name,i)=>{let b=document.createElement('button');b.innerHTML='<b>0'+(i+1)+'　'+name+'</b><small>'+(starts[i]/60).toFixed(3)+'</small>';b.onclick=()=>seek(starts[i]);list.append(b)})
+play.onclick=()=>{if(run)return stop();if(f===895)seek(0);run=true;play.textContent='Pause';t0=performance.now()-f/.06;if(source)ref.play().catch(stop);tick()}
+prev.onclick=()=>seek(f-1);next.onclick=()=>seek(f+1);bar.oninput=()=>seek(+bar.value)
+swap.onclick=()=>{source=!source;ref.hidden=!source;art.hidden=source;art.style.display=source?'none':'';mode.textContent=source?'LOCAL REFERENCE · MEDIA TIME':'VECTOR APPROXIMATION · SILENT';seek(f)}
+file.onchange=()=>{if(!file.files.length)return;stop();ref.src=URL.createObjectURL(file.files[0]);ref.onloadedmetadata=()=>{swap.hidden=false;source=false;swap.click()}}
+draw()
+</script>
