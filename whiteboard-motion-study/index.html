@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whiteboard Health — Motion Preview</title>
+<style>
+@font-face{font-family:Oswald;src:url('assets/oswald-bold.ttf') format('truetype');font-weight:700;font-display:swap}
+:root{color-scheme:dark;--bg:#11161d;--panel:#1a222d;--border:#303b4a;--muted:#9dabba;--ink:#f2f4f6;--accent:#77b3ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 40% 5%,#233342 0,#11161d 44%,#10151b 100%);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:1100px;margin:0 auto;padding:24px clamp(14px,3vw,36px) 28px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
+h1{font-size:clamp(20px,4vw,32px);font-weight:650;letter-spacing:-.035em;line-height:1.1;margin:0 0 5px}
+header p{margin:0;color:var(--muted);font-size:13px}
+.spec{font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--muted);white-space:nowrap}
+.studio{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:24px;align-items:start}
+.viewer{background:#10151b;border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.stage{width:100%;display:flex;justify-content:center;padding:12px;background:radial-gradient(ellipse,#293544,#10151b 68%);position:relative}
+canvas{display:block;width:min(100%,360px);height:auto;aspect-ratio:9/16;box-shadow:0 8px 24px #0008;background:#eceff2}
+#loadStatus{position:absolute;bottom:20px;left:8%;right:8%;background:#151c24e8;border-radius:6px;padding:10px;text-align:center}
+.transport{width:100%;padding:14px 14px 12px;border-top:1px solid var(--border);display:grid;gap:10px}
+.transport-top,.transport-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.clock{font:13px/1.5 ui-monospace,Consolas,monospace;color:var(--ink);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:12px}
+button,select{font:inherit;color:var(--ink);background:#273343;border:1px solid #39485b;padding:8px 12px;border-radius:7px;cursor:pointer}
+button:hover,select:hover{background:#334459}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:disabled{opacity:.48;cursor:not-allowed}
+.primary{background:#d5e7ff;color:#112740;font-weight:700;border-color:#d5e7ff;min-width:74px}
+.primary:hover{background:#f2f7ff}
+.buttons{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0;cursor:ew-resize}
+input[type=checkbox]{accent-color:var(--accent);vertical-align:middle}
+label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;display:grid;gap:18px}
+.panel h2{font-size:14px;font-weight:650;margin:0 0 9px;color:var(--ink)}
+.current{font-size:20px;letter-spacing:-.025em;font-weight:600}
+.scene-list{display:grid;gap:8px}
+.scene{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:11px 12px;background:#202a36;font-size:13px;width:100%;gap:10px;border-color:#334153}
+.scene[aria-current=true]{background:#284360;border-color:#6ea9f2;color:#fff}
+.scene span:last-child{font:11px ui-monospace,Consolas,monospace;color:#c3d4e9;white-space:nowrap}
+.timeline{position:relative;height:9px;background:#334153;border-radius:5px;overflow:hidden;margin:7px 0}
+.timeline .marker{position:absolute;top:0;bottom:0;width:2px;background:#53677b}
+#progress{height:100%;width:0;background:#8cc2ff;position:absolute}
+.info{margin:0;color:#b5c1cf;font-size:13px;line-height:1.6}
+hr{border:none;border-top:1px solid var(--border);margin:0}
+@media(max-width:760px){.studio{grid-template-columns:1fr;gap:14px}header{align-items:start;flex-direction:column;gap:4px;margin-bottom:13px}main{padding-top:15px}.stage canvas{width:min(100%,340px)}.panel{padding:15px}.spec{font-size:11px}.transport{padding:12px}}
+@media(max-width:390px){button,select{padding:7px 8px}.transport-bottom{align-items:flex-start}.scene{font-size:12px}.scene span:last-child{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Whiteboard Health</h1><p>Motion study · Animated preview</p></div>
+  <span class="spec">720 × 1280 · 30 FPS · 17.533 s · SILENT</span>
+</header>
+<div class="studio">
+  <section class="viewer" aria-label="Animation player">
+    <div class="stage">
+      <canvas id="motionCanvas" width="720" height="1280" role="img" aria-label="Animated vertical whiteboard, with independently moving illustrations and a marker drawing red underlines">Your browser does not support Canvas.</canvas>
+      <div id="loadStatus" role="status">Loading original image assets…</div>
+    </div>
+    <div class="transport">
+      <div class="transport-top"><span id="timeReadout" class="clock">00:00.000</span><span class="muted" id="frameReadout">Frame 000 / 525</span></div>
+      <input type="range" id="seek" min="0" max="525" step="1" value="0" aria-label="Seek to frame">
+      <div class="transport-bottom">
+        <div class="buttons">
+          <button id="playButton" class="primary" disabled aria-label="Play animation">Play</button>
+          <button id="restart" aria-label="Restart animation">Restart</button>
+          <button id="prevFrame" aria-label="Previous frame">−1f</button>
+          <button id="nextFrame" aria-label="Next frame">+1f</button>
+        </div>
+        <label>Speed <select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+        <label><input type="checkbox" id="loop"> Loop</label>
+      </div>
+    </div>
+  </section>
+  <aside class="panel" aria-label="Scene timeline">
+    <div><h2>Current scene</h2><div class="current" id="sceneReadout">Kidneys &amp; liver</div>
+      <div class="timeline" aria-hidden="true"><div id="progress"></div><i class="marker" style="left:28.707%"></i><i class="marker" style="left:53.042%"></i><i class="marker" style="left:83.46%"></i></div>
+      <div class="transport-top muted"><span>00:00</span><span>00:17.533</span></div>
+    </div>
+    <hr>
+    <div><h2>Scenes</h2>
+      <div class="scene-list">
+        <button class="scene" data-scene="0" aria-current="true"><span>Kidneys &amp; liver</span><span>00:00.000</span></button>
+        <button class="scene" data-scene="1" aria-current="false"><span>Brain &amp; heart</span><span>00:05.033</span></button>
+        <button class="scene" data-scene="2" aria-current="false"><span>Lungs &amp; bones</span><span>00:09.300</span></button>
+        <button class="scene" data-scene="3" aria-current="false"><span>Follow CTA</span><span>00:14.633</span></button>
+      </div>
+    </div>
+    <hr>
+    <p class="info">Preview only. Freshly generated illustration layers, live labels and a marker-synchronized stroke. Reference cut timing is preserved; individual drawing curves are fitted estimates.</p>
+    <p class="info">Illustrations and labels are a visual motion study, not medical advice or verified causal claims. Audio and final video export are pending.</p>
+  </aside>
+</div>
+</main>
+<script src="source/timeline.js"></script>
+</body>
+</html>
