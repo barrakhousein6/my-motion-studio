@@ -35,13 +35,13 @@ The opening grid is almost white. A saturated indigo plaque carries two tight li
 
 At F30 the plaque occupies approximately (88,328,520,336), centered slightly left of x360. Corner radius ≈70. Text starts around x150, y393 with a cap height near 88 and line spacing ≈106. The sphere is about 110 across at (466,286). The question reads first, the ball second. Leave the lower half mostly empty.
 
-## 02 · Research shows · 1.368–2.502 s
+## 02 · Research shows · 1.235–2.503 s
 
 Reference pose F65 · 2.169 s
 
 Lowercase indigo sans “research” spans roughly (80,640,540,65). “shows” is black, high-contrast italic serif directly underneath, about 270 wide. “that” sits apart near (345,885), shifting right later. The reading path makes a descending diagonal. A broad pale gray tapered curve crosses behind it. Cropped lime points at upper left and lower right balance the negative space. The white grid remains.
 
-## 03 · 35,000 decisions · 2.502–6.473 s
+## 03 · 35,000 decisions · 2.503–6.473 s
 
 Reference pose F175 · 5.839 s
 
@@ -55,7 +55,7 @@ Reference pose F282 · 9.409 s
 
 A purple four-point sparkle crops against the upper right. Italic setup copy at x100 y225 leads into an exceptionally narrow, heavy upright display face. “Problem” and “Solving” form a block near (92,368,490,330). Tall stems and tiny counters increase density. Black grades toward gray down the second line. “Methods” returns to italic at y707. A violet gradient puzzle piece occupies (320,844,224,224), with a diagonal silhouette. The separate dot and negative sockets make the icon readable at small size.
 
-## 05 · Decision chart · 9.543–13.714 s
+## 05 · Decision chart · 9.543–13.747 s
 
 Reference pose F380 · 12.679 s
 
@@ -69,8 +69,28 @@ Reference pose F450 · 15.015 s
 
 A much smaller two-line italic statement replaces the graph. At F450 its ink occupies roughly (174,585,382,125), left aligned within a centered block. “Luck” has an initial capital. Thin serifs and a restrained charcoal tone keep the sentence quiet. A sharp dark plum sparkle sits near (25,85,220,220), while a larger defocused counterpart cuts through the lower-right border. Two translucent gray curves cross below the words.
 
-## 07 · Trained skills · 15.682–17.885 s
+## 07 · Trained skills · 15.649–17.885 s
 
 Reference pose F520 · 17.351 s
 
 A compact stack near (238,344,245,200) begins with two lines of dark italic serif. “SKILLS” changes to a bold blue uppercase sans with roughly 52 px cap height. The foreshortened red and white target below is about (248,594,250,350). A soft shadow falls below left. The shaft runs almost horizontally from the bullseye toward x625 around y770. The blue word and red center create two successive focal points.
+
+## Registration guide
+
+These alignments are derived from estimated ink boxes. For another 9:16 artboard, multiply x and width by the new width divided by 720, and y and height by the new height divided by 1280. Preserve the artwork proportions when cropping.
+
+| Scene | Primary alignment | Depth order from back to front | Detail to check at phone size |
+|---|---|---|---|
+| 01 | Plaque center x348, type inset ≈62 | Grid, plaque, white question, lime sphere | Sphere crosses upper edge without covering the settled question |
+| 02 | Shared left edge near x70 | Paper, sweep, type, corner accents | Keep the changing “that” separate from “shows” |
+| 03 | Ring center x360, lower copy left x153 | Grid, glow and shadows, circle, brain, count and copy | Keep the final word inside the right edge |
+| 04 | Display block left x92, icon center x432 | Gray grid, corner accent, title and icon | Preserve light gaps in the heavy letters and puzzle sockets |
+| 05 | Bar group center x359, label center ≈350 | Grid, columns, line, labels and handles | Preserve the fine path through the gaps |
+| 06 | Copy midpoint x365 | Grid, crossing strokes, corner stars, type | Leave open space around the small sentence |
+| 07 | Copy midpoint x361, target center ≈373 | Grid, shadow, concentric rings, shaft | The shaft passes through the center and extends right |
+
+Depth order is a reconstruction suggestion. Where elements never intersect, the render does not establish stacking order. The chart handles and dotted frames belong to the visible design. No editing interface can be inferred from them.
+
+### Distinguishing scale from color
+
+At F520 the red area spans roughly (280,632,192,276), inside the larger white target. A red-only measurement excludes the white edge and shadow. At F380 the four measured interior heights are about 132, 240, 172 and 304 px. Small differences from the rounded layout boxes above reflect the sampling grid and threshold. Use the rounded boxes for composition and the motion tables for timing.
